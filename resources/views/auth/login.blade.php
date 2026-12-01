@@ -1,47 +1,34 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<x-guest-layout title="Masuk - Pustaka">
+    <h1 class="font-display text-2xl font-semibold text-slate-900">Masuk ke akunmu</h1>
+    <p class="mt-1 text-sm text-slate-600">Gunakan email dan kata sandi yang terdaftar.</p>
 
-    <form method="POST" action="{{ route('login') }}">
+    <x-auth-session-status class="mt-4 text-sm text-green-700" :status="session('status')" />
+
+    <form method="POST" action="{{ route('login') }}" x-data="{ loading: false }" @submit="loading = true" class="mt-6 space-y-5">
         @csrf
-
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-label for="email" value="Email" />
+            <x-text-input id="email" name="email" type="email" :value="old('email')" required autofocus autocomplete="username" placeholder="nama@email.com" />
+            <x-input-error :messages="$errors->get('email')" />
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <x-input-label for="password" value="Kata sandi" />
+            <x-text-input id="password" name="password" type="password" required autocomplete="current-password" />
+            <x-input-error :messages="$errors->get('password')" />
         </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 text-sm text-slate-600">
+                <input type="checkbox" name="remember" class="rounded border-slate-300 text-teal-700 focus:ring-teal-600">
+                Ingat saya
             </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+                <a href="{{ route('password.request') }}" class="text-sm font-medium text-teal-700 hover:underline">Lupa kata sandi?</a>
             @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
         </div>
+        <x-submit-button class="w-full">Masuk</x-submit-button>
     </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+        Belum punya akun? <a href="{{ route('register') }}" class="font-medium text-teal-700 hover:underline">Daftar sekarang</a>
+    </p>
 </x-guest-layout>

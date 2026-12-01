@@ -8,7 +8,7 @@ class Book extends Model
 {
     protected $fillable = [
         'category_id', 'title', 'author', 'publisher',
-        'year', 'isbn', 'stock', 'description',
+        'year', 'isbn', 'stock', 'description', 'cover',
     ];
 
     public function category()

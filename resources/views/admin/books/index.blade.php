@@ -1,62 +1,61 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Kelola Buku</h2>
-            <a href="{{ route('admin.books.create') }}"
-               class="rounded-md bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-gray-700">
-                + Tambah
-            </a>
-        </div>
-    </x-slot>
+<x-admin-layout title="Kelola buku">
+    <x-breadcrumb :items="['Dashboard' => route('admin.dashboard'), 'Buku' => null]" />
+    <x-page-header title="Kelola buku" subtitle="Tambah, ubah, dan atur stok buku perpustakaan.">
+        <a href="{{ route('admin.books.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800">
+            <x-icon name="plus" class="h-4 w-4" /> Tambah buku
+        </a>
+    </x-page-header>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <x-flash />
+    <div class="mb-4"><x-search-form placeholder="Cari judul atau penulis" /></div>
 
-            <form method="GET" class="mb-4 flex gap-2">
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul atau penulis..."
-                       class="w-full sm:w-72 rounded-md border-gray-300 shadow-sm">
-                <x-primary-button>Cari</x-primary-button>
-            </form>
-
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50 text-left text-gray-600">
-                        <tr>
-                            <th class="px-4 py-3">Judul</th>
-                            <th class="px-4 py-3">Penulis</th>
-                            <th class="px-4 py-3">Kategori</th>
-                            <th class="px-4 py-3">Tahun</th>
-                            <th class="px-4 py-3">Stok</th>
-                            <th class="px-4 py-3 text-right">Aksi</th>
+    @if ($books->isEmpty())
+        <x-empty-state icon="book" title="Buku tidak ditemukan" text="Belum ada buku yang cocok. Tambahkan buku baru atau ubah kata kunci pencarian." />
+    @else
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="min-w-full text-sm">
+                <thead class="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500">
+                    <tr>
+                        <x-sortable field="title" label="Buku" />
+                        <x-sortable field="author" label="Penulis" />
+                        <th class="px-4 py-3 font-medium">Kategori</th>
+                        <x-sortable field="year" label="Tahun" />
+                        <x-sortable field="stock" label="Stok" />
+                        <th class="px-4 py-3 text-right font-medium">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach ($books as $book)
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-3">
+                                    <x-book-cover :book="$book" :compact="true" class="w-9" />
+                                    <span class="font-medium text-slate-900">{{ $book->title }}</span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-slate-600">{{ $book->author }}</td>
+                            <td class="px-4 py-3"><x-badge color="teal">{{ $book->category->name }}</x-badge></td>
+                            <td class="px-4 py-3 text-slate-600">{{ $book->year ?? '-' }}</td>
+                            <td class="px-4 py-3">
+                                @if ($book->stock > 0)
+                                    <x-badge color="green">{{ $book->stock }}</x-badge>
+                                @else
+                                    <x-badge color="red">Habis</x-badge>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex justify-end gap-1">
+                                    <a href="{{ route('admin.books.edit', $book) }}" title="Ubah" aria-label="Ubah {{ $book->title }}"
+                                       class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-teal-700"><x-icon name="pencil" class="h-4 w-4" /></a>
+                                    <button type="button" title="Hapus" aria-label="Hapus {{ $book->title }}"
+                                            @click="$dispatch('confirm-delete', { action: @js(route('admin.books.destroy', $book)), name: @js($book->title) })"
+                                            class="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600"><x-icon name="trash" class="h-4 w-4" /></button>
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse ($books as $book)
-                            <tr>
-                                <td class="px-4 py-3">{{ $book->title }}</td>
-                                <td class="px-4 py-3">{{ $book->author }}</td>
-                                <td class="px-4 py-3">{{ $book->category->name }}</td>
-                                <td class="px-4 py-3">{{ $book->year }}</td>
-                                <td class="px-4 py-3">{{ $book->stock }}</td>
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
-                                    <a href="{{ route('admin.books.edit', $book) }}"
-                                       class="text-indigo-600 hover:underline">Edit</a>
-                                    <form method="POST" action="{{ route('admin.books.destroy', $book) }}"
-                                          class="inline" onsubmit="return confirm('Hapus buku ini?')">
-                                        @csrf @method('DELETE')
-                                        <button class="ml-3 text-red-600 hover:underline">Hapus</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6" class="px-4 py-6 text-center text-gray-500">Belum ada buku.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="mt-4">{{ $books->links() }}</div>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
-    </div>
-</x-app-layout>
+        <div class="mt-6">{{ $books->links('vendor.pagination.pustaka') }}</div>
+    @endif
+</x-admin-layout>
