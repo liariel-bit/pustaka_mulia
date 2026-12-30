@@ -3,26 +3,29 @@
     $items = [
         ['Dashboard', 'admin.dashboard', 'chart', 'admin.dashboard'],
         ['Buku', 'admin.books.index', 'book', 'admin.books.*'],
+        ['Upcoming Titles', 'admin.upcoming.index', 'clock', 'admin.upcoming.*'],
         ['Kategori', 'admin.categories.index', 'tag', 'admin.categories.*'],
         ['Anggota', 'admin.members.index', 'users', 'admin.members.*'],
         ['Peminjaman', 'admin.loans.index', 'clock', 'admin.loans.*'],
+        ['Laporan', 'admin.reports.index', 'chart', 'admin.reports.*'],
+        ['Request buku', 'admin.requests.index', 'book', 'admin.requests.*'],
     ];
     $user = auth()->user();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    @include('layouts.partials.head', ['title' => ($title ? $title.' - ' : '').'Panel admin Pustaka'])
+    @include('layouts.partials.head', ['title' => ($title ? $title.' - ' : '').'Panel admin Pustaka Mulia'])
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased" x-data="{ sidebar: false }" @keydown.escape.window="sidebar = false">
     <div x-show="sidebar" x-cloak class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" @click="sidebar = false"></div>
 
     <aside :class="sidebar ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0">
+           class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0 print:hidden">
         <div class="flex h-16 items-center gap-2.5 border-b border-slate-100 px-5">
             <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white"><x-icon name="book" /></span>
             <div class="leading-tight">
-                <p class="font-display text-lg font-semibold text-slate-900">Pustaka</p>
+                <p class="font-display text-lg font-semibold text-slate-900">Pustaka Mulia</p>
                 <p class="text-xs text-slate-500">Panel admin</p>
             </div>
         </div>
@@ -51,19 +54,20 @@
         </div>
     </aside>
 
-    <div class="lg:pl-64">
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <div class="lg:pl-64 print:pl-0">
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8 print:hidden">
             <button type="button" @click="sidebar = true" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Buka menu">
                 <x-icon name="menu" />
             </button>
             <p class="hidden text-sm text-slate-500 lg:block">Selamat bekerja, {{ $user->name }}</p>
             <div class="flex items-center gap-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-sm font-semibold text-teal-800">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                <x-notification-bell class="mr-2" />
+                <x-avatar :user="$user" class="h-8 w-8" />
                 <span class="text-sm font-medium text-slate-700">{{ $user->name }}</span>
             </div>
         </header>
 
-        <main class="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">{{ $slot }}</main>
+        <main class="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">{{ $slot }}</main>
     </div>
 
     <x-toast />

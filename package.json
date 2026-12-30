@@ -19,5 +19,15 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@fontsource-variable/fredoka": "^6.0.0",
+        "@fontsource-variable/nunito": "^6.0.1",
+        "@fontsource/dotgothic16": "^6.0.1",
+        "@fontsource/itim": "^6.0.1",
+        "@fontsource/pacifico": "^6.0.1",
+        "@fontsource/patrick-hand": "^6.0.1",
+        "@fontsource/shrikhand": "^6.0.0",
+        "@fontsource/vt323": "^6.0.1"
     }
 }

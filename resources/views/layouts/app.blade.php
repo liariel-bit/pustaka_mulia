@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    @include('layouts.partials.head', ['title' => $attributes->get('title') ?? 'Pustaka'])
+    @include('layouts.partials.head', ['title' => $attributes->get('title') ?? 'Pustaka Mulia'])
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 antialiased">
     @include('layouts.navigation')

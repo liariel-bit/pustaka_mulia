@@ -1,4 +1,4 @@
-<x-app-layout title="Katalog buku - Pustaka">
+<x-app-layout title="Katalog buku - Pustaka Mulia">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <x-breadcrumb :items="['Beranda' => route('home'), 'Katalog' => null]" />
         <x-page-header title="Katalog buku" subtitle="Temukan buku berdasarkan judul, penulis, atau kategori." />

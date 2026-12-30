@@ -1,4 +1,4 @@
-<x-guest-layout title="Masuk - Pustaka">
+<x-guest-layout title="Masuk - Pustaka Mulia">
     <h1 class="font-display text-2xl font-semibold text-slate-900">Masuk ke akunmu</h1>
     <p class="mt-1 text-sm text-slate-600">Gunakan email dan kata sandi yang terdaftar.</p>
 

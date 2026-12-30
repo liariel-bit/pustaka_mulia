@@ -14,12 +14,10 @@ return new class extends Migration
     Schema::create('loans', function (Blueprint $table) {
         $table->id();
         $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-        $table->foreignId('book_id')->constrained()->restrictOnDelete();
+        $table->foreignId('book_id')->constrained()->cascadeOnDelete();
         $table->date('loan_date');
         $table->date('due_date');
         $table->date('return_date')->nullable();
-        $table->enum('status', ['dipinjam', 'dikembalikan'])->default('dipinjam');
-        $table->unsignedInteger('fine')->default(0);
         $table->timestamps();
     });
 }

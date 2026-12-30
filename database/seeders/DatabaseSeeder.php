@@ -15,6 +15,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
 {
+    // akun contoh memakai password yang mudah ditebak, jadi tidak boleh ada di hosting
+    if (app()->isProduction()) {
+        $this->command?->warn('Seeder contoh dilewati di production. Buat admin dengan: php artisan admin:buat');
+
+        return;
+    }
+
     \App\Models\User::create([
         'name' => 'Admin Perpustakaan',
         'email' => 'admin@perpus.test',

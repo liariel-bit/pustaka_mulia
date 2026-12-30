@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Services\AntreanBuku;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -78,6 +79,7 @@ class BookController extends Controller
         }
 
         $book->update($data);
+        app(AntreanBuku::class)->proses($book->id); // stok mungkin bertambah
 
         return redirect()->route('admin.books.index')->with('success', 'Buku berhasil diperbarui.');
     }

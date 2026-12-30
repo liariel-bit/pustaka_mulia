@@ -1,6 +1,13 @@
 <x-admin-layout title="Dashboard">
     <x-page-header title="Dashboard" subtitle="Gambaran singkat aktivitas perpustakaan." />
 
+    @if ($akunLemah->isNotEmpty())
+        <div class="mb-6 border-2 border-rose-600 bg-rose-50 p-4 text-sm text-rose-800" role="alert">
+            <p class="font-semibold">Password akun contoh belum diganti</p>
+            <p class="mt-1">{{ $akunLemah->pluck('email')->join(', ', ' dan ') }} masih memakai password bawaan yang mudah ditebak. Ganti atau nonaktifkan sebelum web ini online.</p>
+        </div>
+    @endif
+
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-stat-card label="Total buku" :value="$stats['books']" icon="book" tone="teal" />
         <x-stat-card label="Anggota" :value="$stats['members']" icon="users" tone="slate" />

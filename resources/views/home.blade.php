@@ -1,8 +1,8 @@
-<x-app-layout title="Pustaka - Perpustakaan digital">
-    <section class="border-b border-slate-200 bg-white">
+<x-app-layout title="Pustaka Mulia - Perpustakaan digital">
+    <section class="retro-hero">
         <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
             <div>
-                <h1 class="font-display text-4xl font-semibold leading-tight text-slate-900 sm:text-5xl">Temukan buku berikutnya yang ingin kamu baca.</h1>
+                <h1 class="retro-title text-3xl leading-snug sm:text-4xl">Temukan buku berikutnya yang ingin kamu baca.</h1>
                 <p class="mt-4 max-w-lg text-lg text-slate-600">Cari judul atau penulis, cek ketersediaannya, lalu pinjam tanpa antre.</p>
 
                 <form action="{{ route('catalog.index') }}" method="GET" role="search" class="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
@@ -26,15 +26,47 @@
             </div>
 
             @if ($latest->count() >= 3)
-                <div class="relative mx-auto hidden h-80 w-full max-w-md lg:block" aria-hidden="true">
-                    <x-book-cover :book="$latest[0]" class="absolute left-0 top-10 w-40 -rotate-6" />
-                    <x-book-cover :book="$latest[1]" class="absolute left-1/2 top-0 z-10 w-44 -translate-x-1/2" />
-                    <x-book-cover :book="$latest[2]" class="absolute right-0 top-12 w-40 rotate-6" />
+                <div class="retro-showcase hidden lg:block">
+                    <div class="retro-rays" aria-hidden="true"></div>
+                    @foreach ([0, 1, 2] as $i)
+                        <a href="{{ route('catalog.show', $latest[$i]) }}" class="retro-book retro-book-{{ $i }}" aria-label="{{ $latest[$i]->title }}">
+                            <x-book-cover :book="$latest[$i]" class="w-full" />
+                        </a>
+                    @endforeach
+                    <div class="retro-shelf" aria-hidden="true"></div>
+                    <span class="retro-sticker" aria-hidden="true">Baru<br>masuk!</span>
                 </div>
             @endif
         </div>
     </section>
 
+@php
+    // bulan terakhir yang ada peminjaman (biasanya bulan ini)
+    $disetujui = fn () => \App\Models\Loan::disetujui();
+    $terakhir = $disetujui()->max('loan_date');
+    $bulan = $terakhir ? \Illuminate\Support\Carbon::parse($terakhir) : null;
+    $juara = $bulan ? $disetujui()
+        ->whereBetween('loan_date', [$bulan->copy()->startOfMonth()->toDateString(), $bulan->copy()->endOfMonth()->toDateTimeString()])
+        ->selectRaw('book_id, count(*) as total')
+        ->groupBy('book_id')->orderByDesc('total')->orderByDesc('book_id')->first() : null;
+    $botm = $juara ? \App\Models\Book::find($juara->book_id) : null;
+@endphp
+@if ($botm)
+    <section class="mx-auto max-w-4xl px-4 pt-14">
+        <div class="flex flex-col items-center gap-8 rounded-2xl border bg-white p-6 sm:flex-row">
+            <x-book-cover :book="$botm" class="w-40 shrink-0" />
+            <div>
+                <h2 class="retro-band inline-block text-2xl">Book of the Month</h2>
+                <p class="font-display mt-4 text-2xl text-slate-900">{{ $botm->title }}</p>
+                <p class="text-slate-600">{{ $botm->author }}</p>
+                <p class="mt-3 text-slate-700">Dipinjam {{ $juara->total }}x pada {{ $bulan->locale('id')->translatedFormat('F Y') }}.</p>
+                <a href="{{ route('catalog.show', $botm) }}" class="mt-4 inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white">Lihat buku</a>
+            </div>
+        </div>
+    </section>
+@endif
+
+@if (auth()->user()?->role === 'admin')
     <section class="border-b border-slate-200 bg-slate-50">
         <div class="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-slate-200 px-4 sm:px-6 lg:px-8">
             @foreach ([[$stats['books'], 'judul buku'], [$stats['members'], 'anggota terdaftar'], [$stats['loans'], 'peminjaman tercatat']] as [$n, $l])
@@ -45,10 +77,11 @@
             @endforeach
         </div>
     </section>
+@endif
 
     <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div class="mb-6 flex items-end justify-between gap-4">
-            <h2 class="font-display text-2xl font-semibold text-slate-900">Baru ditambahkan</h2>
+            <h2 class="retro-band text-2xl">Baru ditambahkan</h2>
             <a href="{{ route('catalog.index', ['sort' => 'terbaru']) }}" class="text-sm font-medium text-teal-700 hover:underline">Lihat semua buku</a>
         </div>
         @if ($latest->isEmpty())
@@ -62,10 +95,24 @@
         @endif
     </section>
 
+    @if ($upcoming->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+            <div class="mb-6 flex items-end justify-between gap-4">
+                <h2 class="retro-band text-2xl">Upcoming Titles</h2>
+                <a href="{{ route('upcoming.index') }}" class="text-sm font-medium text-teal-700 hover:underline">Lihat semua</a>
+            </div>
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                @foreach ($upcoming as $item)
+                    <x-upcoming-card :item="$item" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if ($popular->where('loans_count', '>', 0)->isNotEmpty())
         <section class="border-t border-slate-200 bg-white">
             <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-                <h2 class="font-display text-2xl font-semibold text-slate-900">Paling sering dipinjam</h2>
+                <h2 class="retro-band text-2xl">Paling sering dipinjam</h2>
                 <ol class="mt-6 grid gap-4 md:grid-cols-2">
                     @foreach ($popular->where('loans_count', '>', 0) as $book)
                         <li>

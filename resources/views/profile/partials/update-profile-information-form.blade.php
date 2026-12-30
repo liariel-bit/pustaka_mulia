@@ -13,9 +13,23 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data" x-data="{ preview: null }">
         @csrf
         @method('patch')
+
+        <div>
+            <x-input-label for="avatar" value="Foto profil (JPG/PNG, maksimal 2 MB)" />
+            <div class="flex items-center gap-4">
+                <x-avatar :user="$user" class="h-20 w-20" x-show="!preview" />
+                <img x-show="preview" x-cloak :src="preview" alt="Pratinjau" class="h-20 w-20 shrink-0 rounded-full object-cover">
+                <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png" class="block w-full text-sm"
+                       @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null">
+            </div>
+            <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
+            @if ($user->avatar)
+                <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="remove_avatar" value="1"> Hapus foto</label>
+            @endif
+        </div>
 
         <div>
             <x-input-label for="name" :value="__('Name')" />
@@ -45,6 +59,29 @@
                     @endif
                 </div>
             @endif
+        </div>
+
+        <div>
+            <x-input-label for="nim" value="NIM" />
+            <x-text-input id="nim" name="nim" :value="old('nim', $user->nim)" maxlength="20" />
+            <x-input-error :messages="$errors->get('nim')" />
+        </div>
+        <div>
+            <x-input-label for="prodi" value="Program studi" />
+            <x-text-input id="prodi" name="prodi" :value="old('prodi', $user->prodi)" maxlength="100" />
+            <x-input-error :messages="$errors->get('prodi')" />
+        </div>
+
+        <div>
+            <x-input-label for="phone" value="Nomor HP" />
+            <x-text-input id="phone" name="phone" type="tel" :value="old('phone', $user->phone)" maxlength="20" autocomplete="tel" />
+            <x-input-error class="mt-2" :messages="$errors->get('phone')" />
+        </div>
+
+        <div>
+            <x-input-label for="address" value="Alamat" />
+            <x-text-input id="address" name="address" :value="old('address', $user->address)" maxlength="255" autocomplete="street-address" />
+            <x-input-error class="mt-2" :messages="$errors->get('address')" />
         </div>
 
         <div class="flex items-center gap-4">

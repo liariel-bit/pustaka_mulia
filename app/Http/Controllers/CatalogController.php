@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\BookQueue;
 use App\Models\Category;
+use App\Services\AntreanBuku;
+use App\Services\AturanPinjam;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
     public function index(Request $request)
     {
-        $books = Book::with('category')
+        $books = Book::with('category')->denganRating()
             ->when($request->q, fn ($query, $q) => $query->where(function ($sub) use ($q) {
                 $sub->where('title', 'like', "%{$q}%")->orWhere('author', 'like', "%{$q}%");
             }))
@@ -25,15 +28,25 @@ class CatalogController extends Controller
         return view('catalog.index', compact('books', 'categories'));
     }
 
-    public function show(Book $book)
+    public function show(Book $book, AturanPinjam $aturan, AntreanBuku $antreanBuku)
     {
         $book->load('category');
+        $user = auth()->user();
 
-        $related = Book::with('category')
+        $related = Book::with('category')->denganRating()
             ->where('category_id', $book->category_id)
             ->whereKeyNot($book->id)
             ->inRandomOrder()->take(4)->get();
 
-        return view('catalog.show', compact('book', 'related'));
+        return view('catalog.show', [
+            'book' => $book,
+            'related' => $related,
+            'pinjamanAktif' => $user?->loans()->where('book_id', $book->id)
+                ->aktif()->latest('id')->first(),
+            'alasanAkun' => $user ? $aturan->alasanAkun($user) : null,
+            'bisaDipinjam' => $user ? $antreanBuku->bisaDipinjam($book, $user) : false,
+            'antreanSaya' => $user ? BookQueue::where('user_id', $user->id)->where('book_id', $book->id)->first() : null,
+            'jumlahAntrean' => BookQueue::where('book_id', $book->id)->count(),
+        ]);
     }
 }

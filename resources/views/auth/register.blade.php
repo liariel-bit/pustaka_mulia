@@ -1,4 +1,4 @@
-<x-guest-layout title="Daftar - Pustaka">
+<x-guest-layout title="Daftar - Pustaka Mulia">
     <h1 class="font-display text-2xl font-semibold text-slate-900">Buat akun baru</h1>
     <p class="mt-1 text-sm text-slate-600">Daftar gratis untuk mulai meminjam buku.</p>
 

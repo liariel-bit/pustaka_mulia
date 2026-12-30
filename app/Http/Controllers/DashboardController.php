@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BookQueue;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -15,10 +16,11 @@ class DashboardController extends Controller
         }
 
         return view('dashboard', [
-            'loans' => $user->loans()->with('book')->latest()->take(10)->get(),
+            'loans' => $user->loans()->with('book')->latest()->latest('id')->get(),
             'active' => $user->loans()->where('status', 'dipinjam')->count(),
-            'total' => $user->loans()->count(),
-            'fines' => (int) $user->loans()->sum('fine'),
+            'total' => $user->loans()->disetujui()->count(),
+            'unpaid' => (int) $user->loans()->dendaBelumLunas()->sum('fine'),
+            'queues' => BookQueue::with('book')->where('user_id', $user->id)->oldest('id')->get(),
         ]);
     }
 }

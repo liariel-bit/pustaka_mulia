@@ -3,8 +3,10 @@
     $links = [
         ['Beranda', route('home'), request()->routeIs('home')],
         ['Katalog', route('catalog.index'), request()->routeIs('catalog.*')],
+        ['Upcoming', route('upcoming.index'), request()->routeIs('upcoming.*')],
     ];
     if ($user) {
+        $links[] = ['Request buku', route('requests.index'), request()->routeIs('requests.*')];
         $links[] = ['Dashboard', route('dashboard'), request()->routeIs('dashboard')];
         if ($user->isAdmin()) {
             $links[] = ['Panel admin', route('admin.dashboard'), request()->routeIs('admin.*')];
@@ -20,22 +22,23 @@
         <div class="flex items-center gap-8">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white"><x-icon name="book" /></span>
-                <span class="font-display text-xl font-semibold text-slate-900">Pustaka</span>
+                <span class="font-display whitespace-nowrap text-xl font-semibold text-slate-900">Pustaka Mulia</span>
             </a>
-            <div class="hidden items-center gap-1 md:flex">
+            <div class="hidden items-center gap-1 xl:flex">
                 @foreach ($links as [$label, $url, $active])
                     <a href="{{ $url }}" @if ($active) aria-current="page" @endif
-                       class="rounded-lg px-3 py-2 text-sm font-medium transition {{ $linkClass($active) }}">{{ $label }}</a>
+                       class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition {{ $linkClass($active) }}">{{ $label }}</a>
                 @endforeach
             </div>
         </div>
 
-        <div class="hidden items-center gap-3 md:flex">
+        <div class="hidden items-center gap-3 xl:flex">
             @auth
+                <x-notification-bell />
                 <div x-data="{ o: false }" class="relative" @click.outside="o = false" @keydown.escape.window="o = false">
                     <button type="button" @click="o = !o" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-slate-100" :aria-expanded="o">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-teal-100 text-sm font-semibold text-teal-800">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                        <span class="text-sm font-medium text-slate-700">{{ $user->name }}</span>
+                        <x-avatar :user="$user" class="h-8 w-8" />
+                        <span class="max-w-40 truncate text-sm font-medium text-slate-700">{{ $user->name }}</span>
                         <x-icon name="chevron-down" class="h-4 w-4 text-slate-400" />
                     </button>
                     <div x-show="o" x-cloak x-transition.opacity class="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
@@ -52,13 +55,16 @@
             @endauth
         </div>
 
-        <button type="button" @click="open = !open" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden" aria-label="Buka menu">
-            <x-icon name="menu" x-show="!open" />
-            <x-icon name="x" x-show="open" x-cloak />
-        </button>
+        <div class="flex items-center gap-2 xl:hidden">
+            @auth <x-notification-bell /> @endauth
+            <button type="button" @click="open = !open" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Buka menu">
+                <x-icon name="menu" x-show="!open" />
+                <x-icon name="x" x-show="open" x-cloak />
+            </button>
+        </div>
     </div>
 
-    <div x-show="open" x-cloak class="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+    <div x-show="open" x-cloak class="border-t border-slate-200 bg-white px-4 py-3 xl:hidden">
         @foreach ($links as [$label, $url, $active])
             <a href="{{ $url }}" class="block rounded-lg px-3 py-2.5 text-sm font-medium {{ $linkClass($active) }}">{{ $label }}</a>
         @endforeach

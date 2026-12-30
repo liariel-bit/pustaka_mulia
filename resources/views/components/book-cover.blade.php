@@ -16,11 +16,11 @@
             <img src="{{ asset('storage/'.$book->cover) }}" alt="Sampul {{ $book->title }}" class="h-full w-full object-cover" loading="lazy">
         @elseif ($compact)
             <div class="flex h-full w-full items-center justify-center bg-gradient-to-br {{ $palette }} pl-1 text-white">
-                <span class="font-display text-lg font-semibold">{{ mb_strtoupper(mb_substr($book->title, 0, 1)) }}</span>
+                <span class="font-bold text-lg font-semibold">{{ mb_strtoupper(mb_substr($book->title, 0, 1)) }}</span>
             </div>
         @else
             <div class="flex h-full w-full flex-col justify-between bg-gradient-to-br {{ $palette }} p-4 pl-6 text-white">
-                <span class="font-display line-clamp-5 text-base font-semibold leading-snug">{{ $book->title }}</span>
+                <span class="font-bold line-clamp-5 text-base font-semibold leading-snug">{{ $book->title }}</span>
                 <span class="line-clamp-1 text-xs text-white/75">{{ $book->author }}</span>
             </div>
         @endif
